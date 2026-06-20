@@ -25,11 +25,11 @@ The sensor data is uploaded to ThingSpeak Cloud and displayed through a real-tim
 
 ## Dashboard
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](dashboard.png)
 
 ## Block Diagram
 
-![Block Diagram](screenshots/block_diagram.png)
+![Block Diagram](blockdiagram.png)
 
 ## Technologies
 

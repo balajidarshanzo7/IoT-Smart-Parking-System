@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Parking Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .header {
+    text-align: center;
+    color: white;
+    margin-bottom: 40px;
+    animation: fadeIn 0.8s ease-in;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .info-bar {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 25px 40px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    min-width: 400px;
+  }
+
+  .current-time {
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .current-date {
+    font-size: 1.5rem;
+    font-weight: 500;
+    opacity: 0.95;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .info-item i {
+    font-size: 1.3rem;
+  }
+
+  .info-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .refresh-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+  }
+
+  .refresh-indicator.active i {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .parking-container {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1200px;
+    animation: slideUp 0.8s ease-out;
+  }
+
+  .slot-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 220px;
+    padding: 35px 25px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slot-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+  }
+
+  .slot-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  }
+
+  .icon {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .slot-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #333;
+    letter-spacing: 0.5px;
+  }
+
+  .status-badge {
+    font-weight: 700;
+    font-size: 1.2rem;
+    padding: 12px 24px;
+    border-radius: 25px;
+    color: white;
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  .available .icon {
+    color: #10b981;
+  }
+
+  .available .status-badge {
+    background: linear-gradient(135deg, #10b981, #059669);
+  }
+
+  .occupied .icon {
+    color: #ef4444;
+  }
+
+  .occupied .status-badge {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+  }
+
+  .loading-container {
+    text-align: center;
+    color: white;
+    font-size: 1.2rem;
+    padding: 40px;
+  }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+  }
+
+  .error-message {
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 15px;
+    margin-top: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    h1 { font-size: 2rem; }
+    .info-bar { flex-direction: column; gap: 10px; }
+    .slot-card { width: 100%; max-width: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><i class="fa-solid fa-square-parking"></i> Parking Dashboard</h1>
+  <div class="info-bar">
+    <div class="current-time" id="currentTime">--:--:-- --</div>
+    <div class="current-date" id="currentDate">---- --, ----</div>
+    <div style="display: flex; gap: 30px; margin-top: 10px;">
+      <div class="info-item">
+        <i class="fa-solid fa-database"></i>
+        <span class="info-text" id="lastUpdated">--</span>
+      </div>
+      <div class="refresh-indicator" id="refreshIndicator">
+        <i class="fa-solid fa-rotate"></i>
+        <span class="info-text" id="countdown">Refreshing...</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="parking-container" id="parkingData"></div>
+
+<div class="loading-container" id="loading">
+  <div class="loading-spinner"></div>
+  <div>Loading parking data...</div>
+</div>
+
+<script>
+  const CHANNEL_ID = 3107875;
+  const READ_API_KEY = "RDGPOJM8OIOGLQ5M";
+  const UPDATE_INTERVAL = 10000; // 10 seconds
+
+  const parkingDataDiv = document.getElementById('parkingData');
+  const lastUpdatedSpan = document.getElementById('lastUpdated');
+  const loadingDiv = document.getElementById('loading');
+  const refreshIndicator = document.getElementById('refreshIndicator');
+  const countdownSpan = document.getElementById('countdown');
+  const currentTimeDiv = document.getElementById('currentTime');
+  const currentDateDiv = document.getElementById('currentDate');
+
+  let nextRefresh = UPDATE_INTERVAL / 1000;
+  let countdownTimer;
+
+  // Update current time and date every second
+  function updateCurrentDateTime() {
+    const now = new Date();
+    
+    const timeStr = now.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true 
+    });
+    
+    const dateStr = now.toLocaleDateString('en-US', { 
+      weekday: 'long',
+      month: 'long', 
+      day: 'numeric',
+      year: 'numeric'
+    });
+    
+    currentTimeDiv.textContent = timeStr;
+    currentDateDiv.textContent = dateStr;
+  }
+
+  // Start updating time immediately and every second
+  updateCurrentDateTime();
+  setInterval(updateCurrentDateTime, 1000);
+
+  function formatDateTime(timestamp) {
+    const date = new Date(timestamp);
+    
+    const timeStr = date.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true 
+    });
+    
+    const dateStr = date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric'
+    });
+    
+    return `${dateStr} ${timeStr}`;
+  }
+
+  function getStatus(value) {
+    if (value === 0 || value === "0") return "Available";
+    else if (value === 1 || value === "1") return "Occupied";
+    else return "Unknown";
+  }
+
+  function getStatusClass(value) {
+    return (value == 0 || value == "0") ? "available" : "occupied";
+  }
+
+  function createSlotCard(slotName, slotValue) {
+    const status = getStatus(slotValue);
+    const statusClass = getStatusClass(slotValue);
+    
+    const iconClass = status === "Available" ? "fa-car" : "fa-car-burst";
+
+    return `
+      <div class="slot-card ${statusClass}">
+        <i class="fa-solid ${iconClass} icon"></i>
+        <div class="slot-title">${slotName}</div>
+        <div class="status-badge">${status}</div>
+      </div>
+    `;
+  }
+
+  function startCountdown() {
+    clearInterval(countdownTimer);
+    nextRefresh = UPDATE_INTERVAL / 1000;
+    
+    countdownTimer = setInterval(() => {
+      nextRefresh--;
+      countdownSpan.textContent = `Refresh in ${nextRefresh}s`;
+      
+      if (nextRefresh <= 0) {
+        clearInterval(countdownTimer);
+      }
+    }, 1000);
+  }
+
+  async function fetchData() {
+    try {
+      refreshIndicator.classList.add('active');
+      
+      const url = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds/last.json?api_key=${READ_API_KEY}`;
+      const response = await fetch(url);
+      
+      if (!response.ok) throw new Error('Network response was not ok');
+
+      const data = await response.json();
+
+      const p1 = data.field1;
+      const p2 = data.field2;
+      const created_at = data.created_at;
+
+      parkingDataDiv.innerHTML = createSlotCard("Parking Slot 1", p1) + createSlotCard("Parking Slot 2", p2);
+      lastUpdatedSpan.textContent = formatDateTime(created_at);
+      loadingDiv.style.display = 'none';
+      
+      refreshIndicator.classList.remove('active');
+      startCountdown();
+      
+    } catch (err) {
+      console.error('Error fetching data:', err);
+      loadingDiv.innerHTML = '<div class="error-message"><i class="fa-solid fa-triangle-exclamation"></i> Failed to load data. Retrying...</div>';
+      refreshIndicator.classList.remove('active');
+    }
+  }
+
+  fetchData();
+  setInterval(fetchData, UPDATE_INTERVAL);
+</script>
+
+</body>
+</html>
